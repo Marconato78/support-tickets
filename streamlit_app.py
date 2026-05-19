@@ -6,53 +6,53 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-# Show app title and description.
-st.set_page_config(page_title="Support tickets", page_icon="🎫")
-st.title("🎫 Support tickets")
+# Mostrar el título y la descripción de la aplicación.
+st.set_page_config(page_title="Tickets de soporte", page_icon="🎫")
+st.title("🎫 Tickets de soporte")
 st.write(
     """
-    This app shows how you can build an internal tool in Streamlit. Here, we are 
-    implementing a support ticket workflow. The user can create a ticket, edit 
-    existing tickets, and view some statistics.
+    Esta aplicación muestra cómo puedes construir una herramienta interna en Streamlit. Aquí,
+    estamos implementando un flujo de trabajo de tickets de soporte. El usuario puede crear
+    un ticket, editar tickets existentes y visualizar algunas estadísticas.
     """
 )
 
-# Create a random Pandas dataframe with existing tickets.
+# Crear un DataFrame aleatorio de Pandas con tickets existentes.
 if "df" not in st.session_state:
 
-    # Set seed for reproducibility.
+    # Establecer semilla para reproducibilidad.
     np.random.seed(42)
 
-    # Make up some fake issue descriptions.
+    # Crear descripciones ficticias de incidencias.
     issue_descriptions = [
-        "Network connectivity issues in the office",
-        "Software application crashing on startup",
-        "Printer not responding to print commands",
-        "Email server downtime",
-        "Data backup failure",
-        "Login authentication problems",
-        "Website performance degradation",
-        "Security vulnerability identified",
-        "Hardware malfunction in the server room",
-        "Employee unable to access shared files",
-        "Database connection failure",
-        "Mobile application not syncing data",
-        "VoIP phone system issues",
-        "VPN connection problems for remote employees",
-        "System updates causing compatibility issues",
-        "File server running out of storage space",
-        "Intrusion detection system alerts",
-        "Inventory management system errors",
-        "Customer data not loading in CRM",
-        "Collaboration tool not sending notifications",
+        "Problemas de conectividad de red en la oficina",
+        "La aplicación de software se bloquea al iniciar",
+        "La impresora no responde a los comandos de impresión",
+        "Caída del servidor de correo electrónico",
+        "Fallo en la copia de seguridad de datos",
+        "Problemas de autenticación de inicio de sesión",
+        "Degradación del rendimiento del sitio web",
+        "Vulnerabilidad de seguridad identificada",
+        "Fallo de hardware en la sala de servidores",
+        "Empleado sin acceso a archivos compartidos",
+        "Fallo de conexión a la base de datos",
+        "La aplicación móvil no sincroniza datos",
+        "Problemas con el sistema telefónico VoIP",
+        "Problemas de conexión VPN para empleados remotos",
+        "Actualizaciones del sistema causando problemas de compatibilidad",
+        "El servidor de archivos se está quedando sin espacio de almacenamiento",
+        "Alertas del sistema de detección de intrusiones",
+        "Errores en el sistema de gestión de inventario",
+        "Los datos de clientes no cargan en el CRM",
+        "La herramienta de colaboración no envía notificaciones",
     ]
 
-    # Generate the dataframe with 100 rows/tickets.
+    # Generar el DataFrame con 100 filas/tickets.
     data = {
         "ID": [f"TICKET-{i}" for i in range(1100, 1000, -1)],
         "Issue": np.random.choice(issue_descriptions, size=100),
-        "Status": np.random.choice(["Open", "In Progress", "Closed"], size=100),
-        "Priority": np.random.choice(["High", "Medium", "Low"], size=100),
+        "Status": np.random.choice(["Abierto", "En progreso", "Cerrado"], size=100),
+        "Priority": np.random.choice(["Alta", "Media", "Baja"], size=100),
         "Date Submitted": [
             datetime.date(2023, 6, 1) + datetime.timedelta(days=random.randint(0, 182))
             for _ in range(100)
@@ -60,24 +60,26 @@ if "df" not in st.session_state:
     }
     df = pd.DataFrame(data)
 
-    # Save the dataframe in session state (a dictionary-like object that persists across
-    # page runs). This ensures our data is persisted when the app updates.
+    # Guardar el DataFrame en el estado de sesión (un objeto tipo diccionario que persiste
+    # entre ejecuciones de la página). Esto asegura que nuestros datos se mantengan cuando
+    # la aplicación se actualiza.
     st.session_state.df = df
 
 
-# Show a section to add a new ticket.
-st.header("Add a ticket")
+# Mostrar una sección para añadir un nuevo ticket.
+st.header("Añadir un ticket")
 
-# We're adding tickets via an `st.form` and some input widgets. If widgets are used
-# in a form, the app will only rerun once the submit button is pressed.
+# Estamos añadiendo tickets mediante un `st.form` y algunos widgets de entrada. Si los widgets
+# se utilizan dentro de un formulario, la aplicación solo se volverá a ejecutar una vez que
+# se pulse el botón de envío.
 with st.form("add_ticket_form"):
-    issue = st.text_area("Describe the issue")
-    priority = st.selectbox("Priority", ["High", "Medium", "Low"])
-    submitted = st.form_submit_button("Submit")
+    issue = st.text_area("Describe la incidencia")
+    priority = st.selectbox("Prioridad", ["Alta", "Media", "Baja"])
+    submitted = st.form_submit_button("Enviar")
 
 if submitted:
-    # Make a dataframe for the new ticket and append it to the dataframe in session
-    # state.
+    # Crear un DataFrame para el nuevo ticket y añadirlo al DataFrame almacenado
+    # en el estado de sesión.
     recent_ticket_number = int(max(st.session_state.df.ID).split("-")[1])
     today = datetime.datetime.now().strftime("%m-%d-%Y")
     df_new = pd.DataFrame(
@@ -85,65 +87,66 @@ if submitted:
             {
                 "ID": f"TICKET-{recent_ticket_number+1}",
                 "Issue": issue,
-                "Status": "Open",
+                "Status": "Abierto",
                 "Priority": priority,
                 "Date Submitted": today,
             }
         ]
     )
 
-    # Show a little success message.
-    st.write("Ticket submitted! Here are the ticket details:")
+    # Mostrar un pequeño mensaje de éxito.
+    st.write("¡Ticket enviado! Aquí están los detalles del ticket:")
     st.dataframe(df_new, use_container_width=True, hide_index=True)
     st.session_state.df = pd.concat([df_new, st.session_state.df], axis=0)
 
-# Show section to view and edit existing tickets in a table.
-st.header("Existing tickets")
-st.write(f"Number of tickets: `{len(st.session_state.df)}`")
+# Mostrar sección para visualizar y editar tickets existentes en una tabla.
+st.header("Tickets existentes")
+st.write(f"Número de tickets: `{len(st.session_state.df)}`")
 
 st.info(
-    "You can edit the tickets by double clicking on a cell. Note how the plots below "
-    "update automatically! You can also sort the table by clicking on the column headers.",
+    "Puedes editar los tickets haciendo doble clic en una celda. Observa cómo los gráficos "
+    "de abajo se actualizan automáticamente. También puedes ordenar la tabla haciendo clic "
+    "en los encabezados de las columnas.",
     icon="✍️",
 )
 
-# Show the tickets dataframe with `st.data_editor`. This lets the user edit the table
-# cells. The edited data is returned as a new dataframe.
+# Mostrar el DataFrame de tickets con `st.data_editor`. Esto permite al usuario editar
+# las celdas de la tabla. Los datos editados se devuelven como un nuevo DataFrame.
 edited_df = st.data_editor(
     st.session_state.df,
     use_container_width=True,
     hide_index=True,
     column_config={
         "Status": st.column_config.SelectboxColumn(
-            "Status",
-            help="Ticket status",
-            options=["Open", "In Progress", "Closed"],
+            "Estado",
+            help="Estado del ticket",
+            options=["Abierto", "En progreso", "Cerrado"],
             required=True,
         ),
         "Priority": st.column_config.SelectboxColumn(
-            "Priority",
-            help="Priority",
-            options=["High", "Medium", "Low"],
+            "Prioridad",
+            help="Prioridad",
+            options=["Alta", "Media", "Baja"],
             required=True,
         ),
     },
-    # Disable editing the ID and Date Submitted columns.
+    # Deshabilitar la edición de las columnas ID y Date Submitted.
     disabled=["ID", "Date Submitted"],
 )
 
-# Show some metrics and charts about the ticket.
-st.header("Statistics")
+# Mostrar algunas métricas y gráficos sobre los tickets.
+st.header("Estadísticas")
 
-# Show metrics side by side using `st.columns` and `st.metric`.
+# Mostrar métricas lado a lado usando `st.columns` y `st.metric`.
 col1, col2, col3 = st.columns(3)
-num_open_tickets = len(st.session_state.df[st.session_state.df.Status == "Open"])
-col1.metric(label="Number of open tickets", value=num_open_tickets, delta=10)
-col2.metric(label="First response time (hours)", value=5.2, delta=-1.5)
-col3.metric(label="Average resolution time (hours)", value=16, delta=2)
+num_open_tickets = len(st.session_state.df[st.session_state.df.Status == "Abierto"])
+col1.metric(label="Número de tickets abiertos", value=num_open_tickets, delta=10)
+col2.metric(label="Tiempo de primera respuesta (horas)", value=5.2, delta=-1.5)
+col3.metric(label="Tiempo medio de resolución (horas)", value=16, delta=2)
 
-# Show two Altair charts using `st.altair_chart`.
+# Mostrar dos gráficos de Altair usando `st.altair_chart`.
 st.write("")
-st.write("##### Ticket status per month")
+st.write("##### Estado de los tickets por mes")
 status_plot = (
     alt.Chart(edited_df)
     .mark_bar()
@@ -159,7 +162,7 @@ status_plot = (
 )
 st.altair_chart(status_plot, use_container_width=True, theme="streamlit")
 
-st.write("##### Current ticket priorities")
+st.write("##### Prioridades actuales de los tickets")
 priority_plot = (
     alt.Chart(edited_df)
     .mark_arc()
