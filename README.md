@@ -1,10 +1,9 @@
 # 🎫 Support Tickets Template
+https://support-tickets-template.streamlit.app/
 
 Plantilla de aplicación web desarrollada con **Streamlit** para la creación de herramientas internas de gestión y seguimiento de incidencias.
 
 El proyecto demuestra cómo construir aplicaciones empresariales ligeras utilizando únicamente Python y Streamlit, eliminando la necesidad de desarrollar interfaces frontend complejas.
-
-[![Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://support-tickets-template.streamlit.app/)
 
 ---
 
